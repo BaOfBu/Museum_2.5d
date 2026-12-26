@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Phòng Trưng Bày</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="game-container"></div>
+
+    <div id="hud" class="hidden">
+      <div id="hud-counter" class="hud-pill">Tranh đã xem: 0/0</div>
+      <div class="hud-right">
+        <button id="hud-envelope" class="hud-pill hud-btn" title="Thư">✉</button>
+        <button id="hud-reset" class="hud-pill hud-btn" title="Đặt lại tiến độ">↺</button>
+      </div>
+    </div>
+
+    <div id="hint" class="hidden"></div>
+    <div id="toast" class="hidden"></div>
+
+    <div id="gender-overlay" class="overlay hidden">
+      <div class="overlay-card">
+        <h1>Phòng Trưng Bày</h1>
+        <p class="subtitle">Chọn nhân vật của bạn</p>
+        <div class="gender-cards">
+          <button class="gender-card" data-gender="boy">
+            <canvas width="64" height="64"></canvas>
+            <span>Cậu bé</span>
+          </button>
+          <button class="gender-card" data-gender="girl">
+            <canvas width="64" height="64"></canvas>
+            <span>Cô bé</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="painting-modal" class="overlay hidden">
+      <div class="overlay-card modal-card">
+        <img id="painting-modal-img" alt="" />
+        <h2 id="painting-modal-title"></h2>
+        <div id="painting-modal-desc" class="painting-desc"></div>
+        <button id="painting-modal-close" class="btn-primary">Đóng</button>
+      </div>
+    </div>
+
+    <div id="letter-modal" class="overlay hidden">
+      <div class="letter-wrap">
+        <div class="envelope"></div>
+        <div class="letter-clip">
+          <div class="letter">
+            <p class="letter-greeting">Kính gửi bạn,</p>
+            <p class="letter-body">
+              Bạn đã sẵn sàng cho
+              <strong>Chiến dịch xuân tình nguyện 2027</strong> hay chưa?
+            </p>
+            <button id="letter-btn" class="btn-primary">Sẵn sàng!</button>
+          </div>
+        </div>
+        <div class="envelope-front"></div>
+        <div class="envelope-flap"></div>
+        <button id="letter-close" class="letter-close" title="Đóng">✕</button>
+      </div>
+    </div>
+
+    <div id="joystick" class="hidden">
+      <div id="joystick-knob"></div>
+    </div>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
