@@ -23,19 +23,19 @@ export const PaintingModal = {
   onClose: null as null | (() => void),
 
   show(data: PaintingData, textures: Phaser.Textures.TextureManager, onClose: () => void): void {
-    const el = document.getElementById('painting-modal');
+    const el = document.getElementById('painting-dialogue');
     if (!el) return;
     this.open = true;
     this.onClose = onClose;
-    (document.getElementById('painting-modal-img') as HTMLImageElement).src =
+    (document.getElementById('painting-dialogue-img') as HTMLImageElement).src =
       paintingImageSrc(textures, data);
-    document.getElementById('painting-modal-title')!.textContent = data.title;
-    document.getElementById('painting-modal-desc')!.innerHTML = data.description;
+    document.getElementById('painting-dialogue-title')!.textContent = data.title;
+    document.getElementById('painting-dialogue-desc')!.innerHTML = data.description;
     el.classList.remove('hidden');
   },
 
   close(): void {
-    const el = document.getElementById('painting-modal');
+    const el = document.getElementById('painting-dialogue');
     if (!el || !this.open) return;
     this.open = false;
     el.classList.add('hidden');
@@ -45,7 +45,4 @@ export const PaintingModal = {
   },
 };
 
-document.getElementById('painting-modal-close')?.addEventListener('click', () => PaintingModal.close());
-document.getElementById('painting-modal')?.addEventListener('click', (e) => {
-  if (e.target === e.currentTarget) PaintingModal.close();
-});
+document.getElementById('painting-dialogue')?.addEventListener('click', () => PaintingModal.close());

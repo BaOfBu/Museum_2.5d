@@ -28,13 +28,56 @@ export class BootScene extends Phaser.Scene {
 
   create(): void {
     generateAllTextures(this);
-    // Any painting whose image failed to load (404, or not a valid image)
-    // gets a generated placeholder under the same texture key.
     PAINTINGS.forEach((p, i) => {
-      if (p.image && !this.textures.exists(`painting_${p.id}`)) {
-        makePaintingTexture(this, `painting_${p.id}`, i);
+      const key = `painting_${p.id}`;
+      if (p.image && this.textures.exists(key)) {
+        this.smoothDownscale(key);
+      } else if (p.image && !this.textures.exists(key)) {
+        makePaintingTexture(this, key, i);
       }
     });
     this.scene.start('Museum');
+  }
+
+  private smoothDownscale(key: string): void {
+    const tex = this.textures.get(key);
+    const src = tex.getSourceImage() as HTMLImageElement;
+    const W = 24, H = 20;
+    if (src.width <= W && src.height <= H) return;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d')!;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
+    const FRAME = 1;
+    ctx.fillStyle = '#5a3a1a';
+    ctx.fillRect(0, 0, W, H);
+
+    const ix = FRAME, iy = FRAME;
+    const iw = W - FRAME * 2, ih = H - FRAME * 2;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(ix, iy, iw, ih);
+
+    const srcRatio = src.width / src.height;
+    const dstRatio = iw / ih;
+    let dw: number, dh: number, dx: number, dy: number;
+    if (srcRatio > dstRatio) {
+      dw = iw;
+      dh = iw / srcRatio;
+      dx = ix;
+      dy = iy + (ih - dh) / 2;
+    } else {
+      dh = ih;
+      dw = ih * srcRatio;
+      dx = ix + (iw - dw) / 2;
+      dy = iy;
+    }
+    ctx.drawImage(src, 0, 0, src.width, src.height, dx, dy, dw, dh);
+
+    this.textures.remove(key);
+    this.textures.addCanvas(key, canvas);
   }
 }
