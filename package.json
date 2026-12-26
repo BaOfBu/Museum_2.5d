@@ -12,6 +12,7 @@
     "phaser": "^3.90.0"
   },
   "devDependencies": {
+    "jimp": "^2.3.1",
     "typescript": "^5.6.3",
     "vite": "^6.0.0"
   }

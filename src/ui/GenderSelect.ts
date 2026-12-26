@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { Gender } from '../game/state';
+import { characterConfig, charTextureKey } from '../game/textures';
 
 export const GenderSelect = {
   open: false,
@@ -14,14 +15,18 @@ export const GenderSelect = {
       const gender = card.dataset.gender as Gender;
       const canvas = card.querySelector('canvas');
       if (!canvas) return;
-      const tex = game.textures.get(`char_${gender}_down_0`);
-      if (!tex) return;
-      const src = tex.getSourceImage() as HTMLCanvasElement | HTMLImageElement;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
       ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(src, 0, 0, 16, 16, 0, 0, canvas.width, canvas.height);
+      const tex = game.textures.get(charTextureKey(gender, 'down'));
+      if (!tex) return;
+      const src = tex.getSourceImage() as HTMLImageElement | HTMLCanvasElement;
+      if (characterConfig.mode === 'sheet') {
+        ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
+      } else {
+        ctx.drawImage(src, 0, 0, 16, 24, 0, 0, canvas.width, canvas.height);
+      }
     });
 
     el.querySelectorAll<HTMLButtonElement>('.gender-card').forEach((card) => {

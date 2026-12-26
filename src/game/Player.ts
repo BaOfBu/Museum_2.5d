@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { Gender } from './state';
+import { characterConfig, charTextureRef } from './textures';
 
 const SPEED = 150;
 
@@ -8,12 +9,15 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private dir: 'down' | 'up' | 'left' | 'right' = 'down';
 
   constructor(scene: Phaser.Scene, x: number, y: number, gender: Gender) {
-    super(scene, x, y, `char_${gender}_down_0`);
+    const ref = charTextureRef(gender, 'down');
+    super(scene, x, y, ref.key, ref.frame);
+    this.setOrigin(0.5, 1);
     scene.add.existing(this);
     scene.physics.add.existing(this);
+    this.setScale(characterConfig.scale);
     const body = this.body as Phaser.Physics.Arcade.Body;
-    body.setSize(10, 8);
-    body.setOffset(3, 12);
+    body.setSize(characterConfig.bodyW, characterConfig.bodyH);
+    body.setOffset(characterConfig.bodyOffsetX, characterConfig.bodyOffsetY);
     body.setCollideWorldBounds(true);
     this.setDepth(this.y);
     this.gender = gender;
@@ -21,7 +25,12 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
   setGender(gender: Gender): void {
     this.gender = gender;
-    this.setTexture(`char_${gender}_${this.dir === 'right' ? 'left' : this.dir}_0`);
+    this.setCharFrame(this.dir);
+  }
+
+  private setCharFrame(dir: string): void {
+    const ref = charTextureRef(this.gender, dir);
+    this.setTexture(ref.key);
   }
 
   update(vx: number, vy: number): void {
@@ -37,14 +46,12 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       }
     }
 
-    this.flipX = this.dir === 'right';
-    const animDir = this.dir === 'right' ? 'left' : this.dir;
-    const animKey = `anim_${this.gender}_${animDir}`;
+    const animKey = `anim_${this.gender}_${this.dir}`;
     if (moving) {
-      this.play(animKey, true);
+      this.play(animKey);
     } else {
       this.anims.stop();
-      this.setTexture(`char_${this.gender}_${animDir}_0`);
+      this.setCharFrame(this.dir);
     }
   }
 }

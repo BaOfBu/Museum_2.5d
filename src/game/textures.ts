@@ -33,6 +33,44 @@ const GIRL: CharColors = {
   girl: true,
 };
 
+// Player character: pre-sliced frames in public/assets/character/frames/.
+// The original 2x4 sheet is laid out as 2 genders (rows) x 4 directions (cols):
+//   row 0 (frame_0_*) = boy, row 1 (frame_1_*) = girl
+//   columns in the order [down, left, up, right]
+// Each cell is a single pose (no walk-cycle frames).
+export const CHARACTER_SHEET = {
+  frameW: 320,
+  frameH: 490,
+  genderRow: { boy: 0, girl: 1 } as Record<string, number>,
+  dirCol: { down: 0, left: 1, up: 2, right: 3 } as Record<string, number>,
+};
+
+export const CHAR_DIRS = ['down', 'up', 'left', 'right'] as const;
+
+export const characterConfig = {
+  mode: 'generated' as 'sheet' | 'generated',
+  scale: 1,
+  bodyW: 10,
+  bodyH: 8,
+  bodyOffsetX: 3,
+  bodyOffsetY: 12,
+};
+
+export function charTextureKey(gender: string, dir: string): string {
+  return `char_${gender}_${dir}`;
+}
+
+export function charFrameFile(gender: string, dir: string): string {
+  return `assets/character/frames/frame_${CHARACTER_SHEET.genderRow[gender]}_${CHARACTER_SHEET.dirCol[dir]}.png`;
+}
+
+export function charTextureRef(
+  gender: string,
+  dir: string
+): { key: string; frame?: number } {
+  return { key: charTextureKey(gender, dir) };
+}
+
 // Ho Chi Minh Communist Youth Union emblem: red disc + yellow 5-point star.
 // Drawn in a 5x5 box at (lx, ly).
 function drawLogo(g: Phaser.GameObjects.Graphics, lx: number, ly: number): void {
@@ -66,7 +104,7 @@ function drawLogo(g: Phaser.GameObjects.Graphics, lx: number, ly: number): void 
   }
 }
 
-type Dir = 'down' | 'up' | 'left';
+type Dir = 'down' | 'up' | 'left' | 'right';
 type Frame = 0 | 1 | 2;
 
 function drawChar(
@@ -126,13 +164,21 @@ function drawChar(
       r(4, 3, 1, 9, c.hair);
       r(11, 3, 1, 9, c.hair);
     }
-  } else {
+  } else if (dir === 'left') {
     // left-facing profile
     r(5, 1, 6, 2, c.hair);
     r(8, 3, 3, 6, c.hair);
     r(6, 5, 1, 1, 0x2a1a0a);
     if (c.girl) {
       r(8, 3, 3, 8, c.hair);
+    }
+  } else {
+    // right-facing profile (mirror of left)
+    r(5, 1, 6, 2, c.hair);
+    r(4, 3, 3, 6, c.hair);
+    r(8, 5, 1, 1, 0x2a1a0a);
+    if (c.girl) {
+      r(4, 3, 3, 8, c.hair);
     }
   }
 }
@@ -143,15 +189,64 @@ function genCharacters(scene: Phaser.Scene): void {
     ['girl', GIRL],
   ];
   for (const [name, colors] of genders) {
-    for (const dir of ['down', 'up', 'left'] as Dir[]) {
-      for (let frame = 0 as Frame; frame <= 2; frame = (frame + 1) as Frame) {
-        const g = scene.make.graphics({ x: 0, y: 0 });
-        drawChar(g, colors, dir, frame);
-        g.generateTexture(`char_${name}_${dir}_${frame}`, 16, 24);
-        g.destroy();
-      }
+    for (const dir of ['down', 'up', 'left', 'right'] as Dir[]) {
+      const g = scene.make.graphics({ x: 0, y: 0 });
+      drawChar(g, colors, dir, 0);
+      g.generateTexture(`char_${name}_${dir}`, 16, 24);
+      g.destroy();
     }
   }
+}
+
+function genCharacterAnims(scene: Phaser.Scene): void {
+  for (const name of ['boy', 'girl']) {
+    for (const dir of ['down', 'up', 'left', 'right'] as Dir[]) {
+      scene.anims.create({
+        key: `anim_${name}_${dir}`,
+        frames: [{ key: `char_${name}_${dir}` }],
+        frameRate: 8,
+        repeat: -1,
+      });
+    }
+  }
+}
+
+function setupCharacterFrames(scene: Phaser.Scene): boolean {
+  if (!scene.textures.exists(charTextureKey('boy', 'down'))) return false;
+
+  const frameW = CHARACTER_SHEET.frameW;
+  const frameH = CHARACTER_SHEET.frameH;
+
+  for (const gender of ['boy', 'girl']) {
+    for (const dir of CHAR_DIRS) {
+      scene.anims.create({
+        key: `anim_${gender}_${dir}`,
+        frames: [{ key: charTextureKey(gender, dir) }],
+        frameRate: 8,
+        repeat: -1,
+      });
+    }
+  }
+
+  const k = Math.max(1, Math.round(frameH / 24));
+  const scale = 1 / k;
+  characterConfig.mode = 'sheet';
+  characterConfig.scale = scale;
+  // Collision body sits at the character's feet (bottom of the frame).
+  // The player is anchored at its feet (origin 0.5,1) so the position
+  // reaches the wall line and painting interaction stays in range.
+  const footH = 10 / scale;
+  characterConfig.bodyW = frameW * 0.45;
+  characterConfig.bodyH = footH;
+  characterConfig.bodyOffsetX = frameW * 0.275;
+  characterConfig.bodyOffsetY = frameH - footH;
+  return true;
+}
+
+function setupCharacter(scene: Phaser.Scene): void {
+  if (setupCharacterFrames(scene)) return;
+  genCharacters(scene);
+  genCharacterAnims(scene);
 }
 
 function drawBlossomTree(
@@ -419,7 +514,7 @@ function genBadge(scene: Phaser.Scene): void {
 }
 
 export function generateAllTextures(scene: Phaser.Scene): void {
-  genCharacters(scene);
+  setupCharacter(scene);
   genTiles(scene);
   genTrees(scene);
   genBadge(scene);
