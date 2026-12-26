@@ -22,4 +22,3 @@ export const LetterModal = {
 };
 
 document.getElementById('letter-btn')?.addEventListener('click', () => LetterModal.close());
-document.getElementById('letter-close')?.addEventListener('click', () => LetterModal.close());

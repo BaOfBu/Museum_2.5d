@@ -4,10 +4,12 @@ import { PAINTINGS } from '../data/paintings';
 import { SLOTS } from '../data/slots';
 import { Player } from '../game/Player';
 import { Painting } from '../game/Painting';
+import { Pedestal } from '../game/Pedestal';
 import { Gender, clearState, loadState, saveState } from '../game/state';
 import { GenderSelect } from '../ui/GenderSelect';
 import { Joystick } from '../ui/Joystick';
 import { LetterModal } from '../ui/LetterModal';
+import { IntroLetterModal } from '../ui/IntroLetterModal';
 import { PaintingModal } from '../ui/PaintingModal';
 import { setHint, showToast } from '../ui/toast';
 
@@ -16,11 +18,15 @@ const INTERACT_RANGE = 40;
 export class MuseumScene extends Phaser.Scene {
   private player!: Player;
   private paintings: Painting[] = [];
+  private pedestal!: Pedestal;
   private seen = new Set<string>();
   private gender: Gender | null = null;
   private inputLocked = true;
   private letterUnlocked = false;
+  private introLetterRead = false;
   private nearPainting: Painting | null = null;
+  private nearPedestal = false;
+  private lastHint: string | null = null;
   private joy: Joystick | null = null;
   private solids!: Phaser.Physics.Arcade.StaticGroup;
   private cursor!: Phaser.Types.Input.Keyboard.CursorKeys;
@@ -34,6 +40,7 @@ export class MuseumScene extends Phaser.Scene {
     const saved = loadState();
     this.seen = new Set(saved.seen.filter((id) => PAINTINGS.some((p) => p.id === id)));
     this.gender = saved.gender;
+    this.introLetterRead = saved.introLetterRead;
     this.letterUnlocked = this.seen.size >= PAINTINGS.length;
 
     this.buildMap();
@@ -43,6 +50,7 @@ export class MuseumScene extends Phaser.Scene {
     this.player = new Player(this, PLAYER_START.x, PLAYER_START.y, this.gender ?? 'boy');
     this.physics.add.collider(this.player, this.solids);
     this.buildPaintings();
+    this.buildPedestal();
 
     const cam = this.cameras.main;
     cam.setBounds(0, 0, MAP_W * TILE, MAP_H * TILE);
@@ -54,7 +62,8 @@ export class MuseumScene extends Phaser.Scene {
     this.input.keyboard!.on('keydown-E', () => this.tryInteract());
     this.input.keyboard!.on('keydown-SPACE', () => this.tryInteract());
     this.input.keyboard!.on('keydown-ESC', () => {
-      if (PaintingModal.open) PaintingModal.close();
+      if (IntroLetterModal.open) IntroLetterModal.close();
+      else if (PaintingModal.open) PaintingModal.close();
       else if (LetterModal.open) LetterModal.close();
     });
 
@@ -87,7 +96,7 @@ export class MuseumScene extends Phaser.Scene {
       GenderSelect.show(this.game, (g) => {
         this.gender = g;
         this.player.setGender(g);
-        saveState(g, [...this.seen]);
+        saveState(g, [...this.seen], this.introLetterRead);
         this.inputLocked = false;
       });
     }
@@ -142,8 +151,35 @@ export class MuseumScene extends Phaser.Scene {
     });
   }
 
+  private buildPedestal(): void {
+    this.pedestal = new Pedestal(this, 4, 6, () => this.onPedestalTap());
+    this.add.existing(this.pedestal);
+    if (this.introLetterRead) this.pedestal.setOpened(true);
+  }
+
+  private onPedestalTap(): void {
+    if (this.inputLocked || PaintingModal.open || LetterModal.open || IntroLetterModal.open)
+      return;
+    if (!this.nearPedestal) {
+      showToast('Đến gần hơn để mở thư');
+      return;
+    }
+    this.openIntroLetter();
+  }
+
+  private openIntroLetter(): void {
+    IntroLetterModal.show(() => {
+      if (!this.introLetterRead) {
+        this.introLetterRead = true;
+        this.pedestal.setOpened(true);
+        saveState(this.gender, [...this.seen], this.introLetterRead);
+      }
+    });
+  }
+
   private onPaintingTap(p: Painting): void {
-    if (this.inputLocked || PaintingModal.open || LetterModal.open) return;
+    if (this.inputLocked || PaintingModal.open || LetterModal.open || IntroLetterModal.open)
+      return;
     if (this.nearPainting === p) {
       this.openPainting(p);
     } else {
@@ -155,7 +191,7 @@ export class MuseumScene extends Phaser.Scene {
     PaintingModal.show(p.info, this.textures, () => {
       if (!this.seen.has(p.info.id)) {
         this.seen.add(p.info.id);
-        saveState(this.gender, [...this.seen]);
+        saveState(this.gender, [...this.seen], this.introLetterRead);
         p.setSeen(true);
         this.updateHud();
         if (this.seen.size >= PAINTINGS.length) {
@@ -172,7 +208,12 @@ export class MuseumScene extends Phaser.Scene {
   }
 
   private tryInteract(): void {
-    if (this.inputLocked || PaintingModal.open || LetterModal.open) return;
+    if (this.inputLocked || PaintingModal.open || LetterModal.open || IntroLetterModal.open)
+      return;
+    if (this.nearPedestal) {
+      this.openIntroLetter();
+      return;
+    }
     if (this.nearPainting) this.openPainting(this.nearPainting);
   }
 
@@ -184,7 +225,7 @@ export class MuseumScene extends Phaser.Scene {
 
   update(time: number): void {
     const blocked =
-      this.inputLocked || PaintingModal.open || LetterModal.open;
+      this.inputLocked || PaintingModal.open || LetterModal.open || IntroLetterModal.open;
     if (blocked) {
       this.player.update(0, 0);
       return;
@@ -208,21 +249,46 @@ export class MuseumScene extends Phaser.Scene {
     this.player.update(vx, vy);
 
     let near: Painting | null = null;
+    let nearPed = false;
     let best = INTERACT_RANGE;
     for (const p of this.paintings) {
       const d = Phaser.Math.Distance.Between(this.player.x, this.player.y, p.x, p.y);
       if (d < best) {
         best = d;
         near = p;
+        nearPed = false;
+      }
+    }
+    if (!this.pedestal.opened) {
+      const pedDist = Phaser.Math.Distance.Between(
+        this.player.x,
+        this.player.y,
+        this.pedestal.x,
+        this.pedestal.y
+      );
+      if (pedDist < best) {
+        best = pedDist;
+        near = null;
+        nearPed = true;
       }
     }
 
-    if (near !== this.nearPainting) {
-      this.nearPainting?.setHint(false);
-      this.nearPainting = near;
-      near?.setHint(true);
-      setHint(near ? 'Nhấn E hoặc chạm vào tranh để xem' : null);
+    this.nearPainting = near;
+    this.nearPedestal = nearPed;
+
+    for (const p of this.paintings) p.setHint(p === near);
+    this.pedestal.setHint(nearPed);
+
+    const hintText = nearPed
+      ? 'Nhấn E hoặc chạm vào bệ để mở'
+      : near
+        ? 'Nhấn E hoặc chạm vào tranh để xem'
+        : null;
+    if (hintText !== this.lastHint) {
+      this.lastHint = hintText;
+      setHint(hintText);
     }
     for (const p of this.paintings) p.pulseHint(time);
+    this.pedestal.pulseHint(time);
   }
 }

@@ -415,6 +415,39 @@ body {
   background: rgba(60, 42, 28, 0.95);
 }
 
+/* ---------- Intro letter (taller, more content) ---------- */
+
+#intro-letter-modal .letter-wrap {
+  width: 480px;
+  height: 440px;
+}
+
+#intro-letter-modal .envelope-flap {
+  border-left-width: 240px;
+  border-right-width: 240px;
+}
+
+#intro-letter-modal .letter-clip {
+  top: -325px;
+}
+
+#intro-letter-modal .letter {
+  top: 650px;
+  height: 325px;
+  overflow-y: auto;
+  text-align: left;
+}
+
+#intro-letter-modal .letter-greeting {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+#intro-letter-modal .letter-body {
+  font-size: 14px;
+  line-height: 1.55;
+}
+
 /* ---------- Joystick ---------- */
 
 #joystick {
