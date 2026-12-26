@@ -109,12 +109,16 @@ export class MuseumScene extends Phaser.Scene {
           .image(x, y, (tx + ty) % 2 === 0 ? 'floor_0' : 'floor_1')
           .setOrigin(0)
           .setDepth(0);
-        if (c === 'B' || c === 'P') {
-          const obj = this.add
-            .image(x, y, c === 'B' ? 'bench' : 'pillar')
-            .setOrigin(0)
+        if (c === 'A' || c === 'D') {
+          const tree = this.add
+            .image(x + TILE / 2, y + TILE, c === 'A' ? 'tree_apricot' : 'tree_peach')
+            .setOrigin(0.5, 1)
             .setDepth(y + 1);
-          this.solids.add(obj);
+          this.solids.add(tree);
+          // collide only with the tile the trunk stands on (canopy overhang is walkable)
+          const body = tree.body as Phaser.Physics.Arcade.StaticBody;
+          body.setSize(TILE, TILE);
+          body.setOffset(4, 8);
         }
       }
     }

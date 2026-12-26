@@ -154,6 +154,44 @@ function genCharacters(scene: Phaser.Scene): void {
   }
 }
 
+function drawBlossomTree(
+  g: Phaser.GameObjects.Graphics,
+  canopy: number,
+  light: number,
+  dark: number
+): void {
+  const r = (x: number, y: number, w: number, h: number, color: number) => {
+    g.fillStyle(color);
+    g.fillRect(x, y, w, h);
+  };
+  // big rounded blossom blob
+  r(9, 0, 6, 3, canopy);
+  r(6, 2, 12, 4, canopy);
+  r(4, 4, 16, 6, canopy);
+  r(2, 8, 20, 8, canopy);
+  // blossom highlights
+  r(7, 5, 2, 2, light);
+  r(13, 3, 2, 2, light);
+  r(16, 8, 2, 2, light);
+  r(9, 12, 2, 2, light);
+  r(15, 13, 2, 2, light);
+  r(11, 9, 2, 2, light);
+  r(18, 12, 2, 2, light);
+  r(5, 13, 2, 2, light);
+  // blossom shadows
+  r(10, 7, 2, 2, dark);
+  r(15, 5, 2, 2, dark);
+  r(6, 11, 2, 2, dark);
+  r(18, 11, 2, 2, dark);
+  r(12, 13, 2, 2, dark);
+  r(14, 10, 2, 2, dark);
+  // terracotta plant pot
+  r(3, 16, 18, 2, 0xc97b3a);
+  r(4, 18, 16, 2, 0xb5651d);
+  r(5, 20, 14, 2, 0xb5651d);
+  r(6, 22, 12, 2, 0x9a4f15);
+}
+
 function genTiles(scene: Phaser.Scene): void {
   {
     const g = scene.make.graphics({ x: 0, y: 0 });
@@ -177,7 +215,7 @@ function genTiles(scene: Phaser.Scene): void {
   }
   {
     const g = scene.make.graphics({ x: 0, y: 0 });
-    g.fillStyle(0x8a8a8a);
+    g.fillStyle(0xf7e8a8);
     g.fillRect(0, 0, 16, 16);
     g.generateTexture('wall', 16, 16);
     g.destroy();
@@ -205,6 +243,23 @@ function genTiles(scene: Phaser.Scene): void {
     g.fillStyle(0xd8cdb2);
     g.fillRect(3, 1, 10, 2);
     g.generateTexture('pillar', 16, 16);
+    g.destroy();
+  }
+}
+
+function genTrees(scene: Phaser.Scene): void {
+  // Yellow apricot blossom tree (hoa mai)
+  {
+    const g = scene.make.graphics({ x: 0, y: 0 });
+    drawBlossomTree(g, 0xf5d76e, 0xfbeaa0, 0xe0b84a);
+    g.generateTexture('tree_apricot', 24, 24);
+    g.destroy();
+  }
+  // Peach blossom tree (hoa đào)
+  {
+    const g = scene.make.graphics({ x: 0, y: 0 });
+    drawBlossomTree(g, 0xf4a9c4, 0xfbcfdd, 0xe57fa0);
+    g.generateTexture('tree_peach', 24, 24);
     g.destroy();
   }
 }
@@ -366,5 +421,6 @@ function genBadge(scene: Phaser.Scene): void {
 export function generateAllTextures(scene: Phaser.Scene): void {
   genCharacters(scene);
   genTiles(scene);
+  genTrees(scene);
   genBadge(scene);
 }
