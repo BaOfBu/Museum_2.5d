@@ -501,15 +501,17 @@ export function makePaintingTexture(
 }
 
 function genBadge(scene: Phaser.Scene): void {
+  // Rendered at 96x96 (8x the 12-unit display size) so it stays crisp when
+  // the camera zoom (4) upscales it on screen, instead of a blurry 12x12.
   const g = scene.make.graphics({ x: 0, y: 0 });
   g.fillStyle(0x2e7d32);
-  g.fillCircle(6, 6, 6);
+  g.fillCircle(48, 48, 48);
   g.fillStyle(0x4caf50);
-  g.fillCircle(6, 6, 5);
-  g.lineStyle(1.5, 0xffffff);
-  g.lineBetween(3.5, 6, 5.5, 8.5);
-  g.lineBetween(5.5, 8.5, 8.5, 4);
-  g.generateTexture('seen_badge', 12, 12);
+  g.fillCircle(48, 48, 40);
+  g.lineStyle(12, 0xffffff);
+  g.lineBetween(28, 48, 44, 68);
+  g.lineBetween(44, 68, 68, 32);
+  g.generateTexture('seen_badge', 96, 96);
   g.destroy();
 }
 

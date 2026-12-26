@@ -21,6 +21,7 @@ export class Painting extends Phaser.GameObjects.Container {
     const art = scene.add.image(0, 0, textureKey);
     art.setDisplaySize(24, 20);
     this.badge = scene.add.image(11, -9, 'seen_badge');
+    this.badge.setDisplaySize(12, 12);
     this.hint = scene.add.rectangle(0, 0, 32, 30, 0xffffff, 0);
     this.hint.setStrokeStyle(2, 0xffffff, 0.9);
     this.hint.setVisible(false);
