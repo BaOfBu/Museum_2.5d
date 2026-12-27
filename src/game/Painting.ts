@@ -28,9 +28,9 @@ export class Painting extends Phaser.GameObjects.Container {
 
     this.add([art, this.badge, this.hint]);
     this.setDepth((slot.y + 1) * TILE + 1);
-    this.setSize(160, 144);
+    this.setSize(48, 44);
     this.setInteractive(
-      new Phaser.Geom.Rectangle(-80, -72, 160, 144),
+      new Phaser.Geom.Rectangle(-24, -22, 48, 44),
       Phaser.Geom.Rectangle.Contains
     );
     this.on('pointerdown', () => onTap(this));
