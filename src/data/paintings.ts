@@ -77,18 +77,4 @@ export const PAINTINGS: PaintingData[] = [
       'Một mùa xuân trọn vẹn không chỉ ấm áp tình người mà còn rạng rỡ bởi nếp sống đẹp. "Tết Văn Minh" đưa hình ảnh người trẻ đến gần hơn với nhịp sống đô thị qua những hành động thiết thực: giữ gìn an toàn giao thông, tuyên truyền nếp sống văn hóa nơi công cộng, phòng chống tệ nạn và bài trừ mê tín dị đoan dịp lễ Tết. Mỗi lời nhắc nhở nhẹ nhàng, mỗi góc phố được chỉnh trang khang trang chính là cách tuổi trẻ góp phần giữ cho thành phố những ngày đầu năm thêm bình yên, văn minh và đáng sống.',
     ],
   },
-  {
-    id: 'p07',
-    title: 'Bức tranh 7',
-    image: 'p07.jpg',
-    pages: ['Nội dung sẽ được cập nhật sau.'],
-    placeholder: true,
-  },
-  {
-    id: 'p08',
-    title: 'Bức tranh 8',
-    image: 'p08.jpg',
-    pages: ['Nội dung sẽ được cập nhật sau.'],
-    placeholder: true,
-  },
 ];

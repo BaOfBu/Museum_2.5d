@@ -515,4 +515,23 @@ body {
     flex: 1;
     min-height: 0;
   }
+
+  #intro-letter-modal .letter-wrap {
+    width: 320px;
+    height: 380px;
+  }
+
+  #intro-letter-modal .envelope-flap {
+    border-left-width: 160px;
+    border-right-width: 160px;
+  }
+
+  #intro-letter-modal .letter-clip {
+    top: -280px;
+  }
+
+  #intro-letter-modal .letter {
+    top: 560px;
+    height: 280px;
+  }
 }
