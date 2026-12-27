@@ -21,17 +21,37 @@ export function paintingImageSrc(
 export const PaintingModal = {
   open: false,
   onClose: null as null | (() => void),
+  pages: [] as string[],
+  pageIdx: 0,
 
   show(data: PaintingData, textures: Phaser.Textures.TextureManager, onClose: () => void): void {
     const el = document.getElementById('painting-dialogue');
     if (!el) return;
     this.open = true;
     this.onClose = onClose;
+    this.pages = data.pages;
+    this.pageIdx = 0;
     (document.getElementById('painting-dialogue-img') as HTMLImageElement).src =
       paintingImageSrc(textures, data);
     document.getElementById('painting-dialogue-title')!.textContent = data.title;
-    document.getElementById('painting-dialogue-desc')!.innerHTML = data.description;
+    this.renderPage();
     el.classList.remove('hidden');
+  },
+
+  renderPage(): void {
+    document.getElementById('painting-dialogue-desc')!.innerHTML = this.pages[this.pageIdx];
+    const cont = document.querySelector('.dialogue-continue')!;
+    cont.textContent = this.pageIdx < this.pages.length - 1 ? '▶' : '▼';
+  },
+
+  advance(): void {
+    if (!this.open) return;
+    if (this.pageIdx < this.pages.length - 1) {
+      this.pageIdx++;
+      this.renderPage();
+    } else {
+      this.close();
+    }
   },
 
   close(): void {
@@ -45,4 +65,4 @@ export const PaintingModal = {
   },
 };
 
-document.getElementById('painting-dialogue')?.addEventListener('click', () => PaintingModal.close());
+document.getElementById('painting-dialogue')?.addEventListener('click', () => PaintingModal.advance());

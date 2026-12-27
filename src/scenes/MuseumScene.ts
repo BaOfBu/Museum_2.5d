@@ -41,7 +41,7 @@ export class MuseumScene extends Phaser.Scene {
     this.seen = new Set(saved.seen.filter((id) => PAINTINGS.some((p) => p.id === id)));
     this.gender = saved.gender;
     this.introLetterRead = saved.introLetterRead;
-    this.letterUnlocked = this.seen.size >= PAINTINGS.length;
+    this.letterUnlocked = this.realSeenCount() >= this.realTotal();
 
     this.buildMap();
     // Confine the physics world to the museum so the player can never leave
@@ -50,6 +50,7 @@ export class MuseumScene extends Phaser.Scene {
     this.player = new Player(this, PLAYER_START.x, PLAYER_START.y, this.gender ?? 'boy');
     this.physics.add.collider(this.player, this.solids);
     this.buildPaintings();
+    this.buildWallDecorations();
     this.buildPedestal();
 
     const cam = this.cameras.main;
@@ -151,6 +152,34 @@ export class MuseumScene extends Phaser.Scene {
     });
   }
 
+  private buildWallDecorations(): void {
+    try {
+      if (this.textures.exists('wall_logo')) {
+        const tex = this.textures.get('wall_logo');
+        const src = tex.getSourceImage() as HTMLImageElement;
+        const aspect = src.height / src.width;
+        const logo = this.add.image(13 * TILE + TILE / 2, 1 * TILE + TILE / 2, 'wall_logo');
+        logo.setDisplaySize(56, Math.round(56 * aspect));
+        logo.setDepth(2 * TILE + 1);
+      }
+      if (this.textures.exists('door')) {
+        const door = this.add.image(1 * TILE, 5 * TILE + 14, 'door');
+        door.setOrigin(0, 0.5);
+        door.setDepth(5 * TILE + 1);
+      }
+    } catch (e) {
+      console.warn('Museum: wall decoration failed', e);
+    }
+  }
+
+  private realTotal(): number {
+    return PAINTINGS.filter((p) => !p.placeholder).length;
+  }
+
+  private realSeenCount(): number {
+    return PAINTINGS.filter((p) => !p.placeholder && this.seen.has(p.id)).length;
+  }
+
   private buildPedestal(): void {
     this.pedestal = new Pedestal(this, 4, 6, () => this.onPedestalTap());
     this.add.existing(this.pedestal);
@@ -194,7 +223,7 @@ export class MuseumScene extends Phaser.Scene {
         saveState(this.gender, [...this.seen], this.introLetterRead);
         p.setSeen(true);
         this.updateHud();
-        if (this.seen.size >= PAINTINGS.length) {
+        if (this.realSeenCount() >= this.realTotal()) {
           this.letterUnlocked = true;
           document.getElementById('hud-envelope')!.classList.add('visible');
           this.openLetter();

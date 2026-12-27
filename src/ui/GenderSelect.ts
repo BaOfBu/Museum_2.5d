@@ -23,7 +23,11 @@ export const GenderSelect = {
       if (!tex) return;
       const src = tex.getSourceImage() as HTMLImageElement | HTMLCanvasElement;
       if (characterConfig.mode === 'sheet') {
-        ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
+        const sw = src.width, sh = src.height;
+        const scale = Math.min(canvas.width / sw, canvas.height / sh);
+        const dw = sw * scale, dh = sh * scale;
+        const dx = (canvas.width - dw) / 2, dy = (canvas.height - dh) / 2;
+        ctx.drawImage(src, dx, dy, dw, dh);
       } else {
         ctx.drawImage(src, 0, 0, 16, 24, 0, 0, canvas.width, canvas.height);
       }

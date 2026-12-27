@@ -500,6 +500,15 @@ export function makePaintingTexture(
   g.destroy();
 }
 
+function genDoor(scene: Phaser.Scene): void {
+  const g = scene.make.graphics({ x: 0, y: 0 });
+  const W = 16, H = 40;
+  g.fillStyle(0x5a3a1a);
+  g.fillRect(0, 0, 2, H);
+  g.generateTexture('door', W, H);
+  g.destroy();
+}
+
 function genBadge(scene: Phaser.Scene): void {
   // Rendered at 96x96 (8x the 12-unit display size) so it stays crisp when
   // the camera zoom (4) upscales it on screen, instead of a blurry 12x12.
@@ -519,5 +528,6 @@ export function generateAllTextures(scene: Phaser.Scene): void {
   setupCharacter(scene);
   genTiles(scene);
   genTrees(scene);
+  genDoor(scene);
   genBadge(scene);
 }

@@ -22,13 +22,11 @@ export const SLOTS: Slot[] = [
   { x: 2, y: 1, face: 'N' },
   { x: 6, y: 1, face: 'N' },
   { x: 10, y: 1, face: 'N' },
-  { x: 14, y: 1, face: 'N' },
-  { x: 18, y: 1, face: 'N' },
-  { x: 22, y: 1, face: 'N' },
-  { x: 26, y: 1, face: 'N' },
-  { x: 30, y: 1, face: 'N' },
-  { x: 34, y: 1, face: 'N' },
-  { x: 38, y: 1, face: 'N' },
+  { x: 16, y: 1, face: 'N' },
+  { x: 20, y: 1, face: 'N' },
+  { x: 24, y: 1, face: 'N' },
+  { x: 28, y: 1, face: 'N' },
+  { x: 32, y: 1, face: 'N' },
 ];
 
 export function slotCenter(slot: Slot): { x: number; y: number } {

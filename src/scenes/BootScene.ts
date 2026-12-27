@@ -19,6 +19,7 @@ export class BootScene extends Phaser.Scene {
         this.load.image(`painting_${p.id}`, `assets/paintings/${p.image}`);
       }
     });
+    this.load.image('wall_logo', 'assets/paintings/logo.png');
     for (const gender of ['boy', 'girl']) {
       for (const dir of CHAR_DIRS) {
         this.load.image(charTextureKey(gender, dir), charFrameFile(gender, dir));
@@ -36,7 +37,30 @@ export class BootScene extends Phaser.Scene {
         makePaintingTexture(this, key, i);
       }
     });
+    if (this.textures.exists('wall_logo')) {
+      this.downscaleLogo();
+    }
     this.scene.start('Museum');
+  }
+
+  private downscaleLogo(): void {
+    const key = 'wall_logo';
+    const tex = this.textures.get(key);
+    const src = tex.getSourceImage() as HTMLImageElement;
+    const MAX_W = 512;
+    if (src.width <= MAX_W) return;
+    const scale = MAX_W / src.width;
+    const W = MAX_W;
+    const H = Math.round(src.height * scale);
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d')!;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(src, 0, 0, W, H);
+    this.textures.remove(key);
+    this.textures.addCanvas(key, canvas);
   }
 
   private smoothDownscale(key: string): void {
