@@ -209,12 +209,7 @@ export class MuseumScene extends Phaser.Scene {
   private onPaintingTap(p: Painting): void {
     if (this.inputLocked || PaintingModal.open || LetterModal.open || IntroLetterModal.open)
       return;
-    const d = Phaser.Math.Distance.Between(this.player.x, this.player.y, p.x, p.y);
-    if (d < 80) {
-      this.openPainting(p);
-    } else {
-      showToast('Đến gần hơn để xem tranh');
-    }
+    this.openPainting(p);
   }
 
   private openPainting(p: Painting): void {

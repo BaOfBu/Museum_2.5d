@@ -20,6 +20,8 @@ export class Painting extends Phaser.GameObjects.Container {
 
     const art = scene.add.image(0, 0, textureKey);
     art.setDisplaySize(24, 20);
+    art.setInteractive(new Phaser.Geom.Rectangle(0, 0, 24, 20), Phaser.Geom.Rectangle.Contains);
+    art.on('pointerdown', () => onTap(this));
     this.badge = scene.add.image(11, -9, 'seen_badge');
     this.badge.setDisplaySize(12, 12);
     this.hint = scene.add.rectangle(0, 0, 32, 30, 0xffffff, 0);
@@ -28,12 +30,6 @@ export class Painting extends Phaser.GameObjects.Container {
 
     this.add([art, this.badge, this.hint]);
     this.setDepth((slot.y + 1) * TILE + 1);
-    this.setSize(48, 44);
-    this.setInteractive(
-      new Phaser.Geom.Rectangle(-24, -22, 48, 44),
-      Phaser.Geom.Rectangle.Contains
-    );
-    this.on('pointerdown', () => onTap(this));
   }
 
   setSeen(seen: boolean): void {
