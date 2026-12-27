@@ -13,7 +13,7 @@ import { IntroLetterModal } from '../ui/IntroLetterModal';
 import { PaintingModal } from '../ui/PaintingModal';
 import { setHint, showToast } from '../ui/toast';
 
-const INTERACT_RANGE = 40;
+const INTERACT_RANGE = 64;
 
 export class MuseumScene extends Phaser.Scene {
   private player!: Player;
