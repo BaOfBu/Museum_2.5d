@@ -424,6 +424,7 @@ body {
 
 #intro-letter-modal .letter-wrap {
   width: 480px;
+  max-width: 90vw;
   height: 440px;
 }
 
@@ -494,5 +495,24 @@ body {
 
   .gender-card {
     padding: 12px 18px;
+  }
+
+  .dialogue-box {
+    flex-direction: column;
+    height: 70vh;
+    width: 100%;
+  }
+
+  .dialogue-img-wrap {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    height: 45%;
+    flex-shrink: 0;
+  }
+
+  .dialogue-text {
+    flex: 1;
+    min-height: 0;
   }
 }
